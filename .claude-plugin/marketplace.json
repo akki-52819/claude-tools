@@ -1,0 +1,52 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-tools",
+  "owner": {
+    "name": "akki-52819",
+    "url": "https://github.com/akki-52819"
+  },
+  "metadata": {
+    "description": "個人用の Claude Code プラグイン集。外部プラグインは公式リポジトリを確認したコミットに固定して参照する。"
+  },
+  "plugins": [
+    {
+      "name": "ponytail",
+      "description": "最小・最短で動く実装を強制するプロンプトフレームワーク（YAGNI、標準ライブラリ優先）。",
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
+      },
+      "homepage": "https://github.com/DietrichGebert/ponytail",
+      "license": "MIT",
+      "category": "productivity"
+    },
+    {
+      "name": "lemo-opuscar",
+      "description": "動画生成モデルを使わず、コードで描画・作曲・ミックスして短編映像を作るスキル。",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/lemomo-ai/lemo-opuscar.git",
+        "path": "plugin",
+        "sha": "439b98af08b04400f8fd8a8dd19cd773c0c96532"
+      },
+      "homepage": "https://github.com/lemomo-ai/lemo-opuscar",
+      "license": "MIT AND CC-BY-NC-4.0",
+      "category": "creative"
+    },
+    {
+      "name": "skillspector",
+      "description": "NVIDIA SkillSpector を使ってエージェント用スキルを導入前に安全性レビューする skill-inspector スキル。",
+      "source": {
+        "source": "github",
+        "repo": "NVIDIA/skillspector",
+        "sha": "9af01233e8f77a83c230829787e243e56d5c24e7"
+      },
+      "strict": false,
+      "skills": ["./skills/"],
+      "homepage": "https://github.com/NVIDIA/skillspector",
+      "license": "Apache-2.0",
+      "category": "security"
+    }
+  ]
+}
