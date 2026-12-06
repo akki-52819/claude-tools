@@ -1,6 +1,29 @@
 # claude-tools
 
-Claude Code 用の個人プラグイン・マーケットプレイス。道具はここに集約し、各リポジトリからは `.claude/settings.json` の設定だけで参照・有効化する。
+Claude Code 用の個人プラグイン・マーケットプレイス兼「道具の台帳」。道具はここに集約し、各リポジトリからは `.claude/settings.json` の設定だけで参照・有効化する。
+
+## 道具の台帳
+
+| 名前 | 種類 | 何をするものか | 配布元と版（固定したコミット） | 有効化しているリポジトリ | 入れた日と理由 |
+|---|---|---|---|---|---|
+| `ponytail` | プラグイン（スキル6種＋フック） | 最小・最短で動く実装を強制するプロンプトフレームワーク（YAGNI、標準ライブラリ優先） | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) v5.3.3 @ `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` | なし | 2026-12-06（#1）。動画で紹介されていた5つのうち、プラグイン形式で収録できたもの |
+| `lemo-opuscar` | プラグイン（スキル1種） | 動画生成モデルを使わず、コードで作画・作曲・ミックスして短編映像を作る | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)（`plugin/` サブディレクトリ） @ `439b98af08b04400f8fd8a8dd19cd773c0c96532` | なし | 2026-12-06（#1）。動画で紹介されていた5つのうち、プラグイン形式で収録できたもの |
+| `skillspector` | プラグイン（スキル1種 `skill-inspector`。上流はマニフェストなしのため `strict: false` で包んだもの） | NVIDIA SkillSpector でエージェント用スキルを導入前に安全性レビューする | [NVIDIA/skillspector](https://github.com/NVIDIA/skillspector) @ `9af01233e8f77a83c230829787e243e56d5c24e7` | なし | 2026-12-06（#1）。動画で紹介されていた5つのうち、プラグイン形式で収録できたもの |
+
+「有効化しているリポジトリ」は、そのリポジトリの `.claude/settings.json` の `enabledPlugins` で `true` にしているものを書く。
+
+### 収録外
+
+検討したが収録しなかったもの。
+
+| 名前 | 公式の配布元 | 収録しなかった理由 |
+|---|---|---|
+| FreeLLMAPI | [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi)（確認済み） | Claude Code プラグインではなく、複数の無料 LLM プロバイダを1つの OpenAI 互換エンドポイントに束ねる自前ホストのサーバー（Node.js / Docker）。プラグインマニフェストもスキルもなく、マーケットプレイスのエントリにできない。使うなら上流 README に従ってサーバーとして立てる。 |
+| Agent Reach | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)（確認済み） | 配布形態が uv でインストールする CLI（`agent-reach`）で、その CLI が自分でスキルを `~/.claude/skills/agent-reach` に書き込む方式。リポジトリ内の `SKILL.md` は `{{VERSION}}` を含むテンプレートで、そのままプラグインとして読ませると上流の想定と異なる。Claude Code 用のプラグイン / マーケットプレイスは公式に提供されていない。使うなら上流の [docs/install.md](https://github.com/Panniantong/Agent-Reach/blob/main/docs/install.md) に従う（`uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip`。PyPI の同名パッケージは別物と上流が注意している）。 |
+
+## 運用ルール
+
+- 道具の追加・削除は必ずプルリクエストで行い、この台帳の更新を同じ PR に含めること。
 
 ## 使い方
 
@@ -25,13 +48,17 @@ Claude Code 用の個人プラグイン・マーケットプレイス。道具�
 
 外部プラグインは、中身を確認したコミット（`sha`）に固定している。更新するときは上流の差分を読んでから `.claude-plugin/marketplace.json` の `sha` を書き換える。
 
-## 収録プラグイン
+## 各道具の詳細
 
-| 名前 | 配布元（公式） | 固定コミット | フック | 外部通信 |
-|---|---|---|---|---|
-| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | `ebd8654`（v5.3.3） | あり（3種＋mod） | 既定なし。webhook を設定した場合のみ |
-| `lemo-opuscar` | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | `439b98a` | なし | スキル実行時に git clone / npm / pip |
-| `skillspector` | [NVIDIA/skillspector](https://github.com/NVIDIA/skillspector) | `9af0123` | なし | 既定なし（`--no-llm`）。LLM 分析を選んだ場合のみ |
+有効化したときに動くものの要約。詳しくは下の各節。
+
+| 名前 | フック | 外部通信 |
+|---|---|---|
+| `ponytail` | あり（3種＋mod） | 既定なし。webhook を設定した場合のみ |
+| `lemo-opuscar` | なし | スキル実行時に git clone / npm / pip |
+| `skillspector` | なし | 既定なし（`--no-llm`）。LLM 分析を選んだ場合のみ |
+
+配布元と固定コミットは「道具の台帳」を正とする。
 
 ### ponytail
 
@@ -66,13 +93,6 @@ Claude Code 用の個人プラグイン・マーケットプレイス。道具�
   - フック・MCP サーバーはなし。有効化しただけでは何も実行されない。
   - スキル使用時に `skillspector scan <対象> --no-llm` を実行（読み取り専用のコマンドで対象を調べ、対象のスクリプトは実行しない方針）。
   - **外部通信**: 既定（`--no-llm`）ではなし。対象が Git URL のときはその取得のみ。LLM 分析を明示的に頼んだ場合のみ、設定したプロバイダ（NVIDIA / Anthropic / ローカル CLI など）へ送信する。
-
-## 追加しなかったもの
-
-| 名前 | 公式の配布元 | 追加しなかった理由 |
-|---|---|---|
-| FreeLLMAPI | [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi)（確認済み） | Claude Code プラグインではなく、複数の無料 LLM プロバイダを1つの OpenAI 互換エンドポイントに束ねる自前ホストのサーバー（Node.js / Docker）。プラグインマニフェストもスキルもなく、マーケットプレイスのエントリにできない。使うなら上流 README に従ってサーバーとして立てる。 |
-| Agent Reach | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)（確認済み） | 配布形態が uv でインストールする CLI（`agent-reach`）で、その CLI が自分でスキルを `~/.claude/skills/agent-reach` に書き込む方式。リポジトリ内の `SKILL.md` は `{{VERSION}}` を含むテンプレートで、そのままプラグインとして読ませると上流の想定と異なる。Claude Code 用のプラグイン / マーケットプレイスは公式に提供されていない。使うなら上流の [docs/install.md](https://github.com/Panniantong/Agent-Reach/blob/main/docs/install.md) に従う（`uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip`。PyPI の同名パッケージは別物と上流が注意している）。 |
 
 ## 構成
 
